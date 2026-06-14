@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab Architektura</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; }
+        .hidden { display: none; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="login-form">
+    <h2>Logowanie</h2>
+    <input type="text" id="username" placeholder="Użytkownik (admin)">
+    <input type="password" id="password" placeholder="Hasło (admin)">
+    <button onclick="handleLogin()">Zaloguj</button>
+    <p id="error" style="color: red; font-size: 14px;"></p>
+</div>
+
+<div class="card hidden" id="data-panel">
+    <h2>Dane z PostgreSQL</h2>
+    <p><strong>Imię i nazwisko:</strong> <span id="db-name">Pobieranie...</span></p>
+    <p><strong>Email:</strong> <span id="db-email">Pobieranie...</span></p>
+</div>
+
+<script>
+    function handleLogin() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+
+        if (u === 'admin' && p === 'admin') {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('data-panel').classList.remove('hidden');
+            loadData();
+        } else {
+            document.getElementById('error').innerText = 'Niepoprawny login lub hasło!';
+        }
+    }
+
+    function loadData() {
+        fetch('http://localhost:8080/api/users/1')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('db-name').innerText = data.name;
+                document.getElementById('db-email').innerText = data.email;
+            })
+            .catch(() => {
+                document.getElementById('db-name').innerText = 'Błąd pobierania danych!';
+            });
+    }
+</script>
+</body>
+</html>
